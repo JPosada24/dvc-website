@@ -16,8 +16,9 @@ export class Events {
   /** Torneo cuyo flyer se ve a pantalla completa. */
   protected readonly ampliado = signal<Torneo | null>(null);
 
-  /** Torneos con inscripciones abiertas en la plataforma; vacío = se muestra el texto fijo. */
+  /** Torneos que aún no terminan (con inscripción abierta o ya con grupos); vacío = se muestra el texto fijo. */
   protected readonly torneos = computed(() => this.api.datos()?.torneos ?? []);
+  protected readonly hayAbiertos = computed(() => this.torneos().some((t) => this.abierta(t)));
   protected readonly elegido = signal<Torneo | null>(null);
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -41,6 +42,15 @@ export class Events {
     const js = t.jornadas ?? [];
     return js.length > 1 || js.some((j) => j.sedes.length > 0);
   }
+  /** Si aún se inscriben clubes desde aquí (una API anterior no lo dice: entonces sí). */
+  protected abierta(t: Torneo): boolean {
+    return t.inscripcion_abierta ?? true;
+  }
+
+  protected hasta(t: Torneo): string | null {
+    return t.inscripcion_hasta ?? t.fecha_limite_inscripcion;
+  }
+
   protected readonly fecha = partesFecha;
   protected readonly pesos = pesos;
 

@@ -2,7 +2,7 @@
   <div class="section wrap">
     <div class="events-head">
       <div>
-        <span class="kicker">{{ torneos().length ? 'Inscripciones abiertas' : 'La vida del club' }}</span>
+        <span class="kicker">{{ hayAbiertos() ? 'Inscripciones abiertas' : torneos().length ? 'Próximos torneos' : 'La vida del club' }}</span>
         <h2>{{ torneos().length ? 'Torneos' : 'Eventos' }} <span class="text-fire">Dragones</span></h2>
       </div>
       <span class="events-meta">
@@ -46,12 +46,33 @@
                   }
                 </ul>
               }
-              <p class="cupos" [class.full]="!t.cupos_libres">
-                {{ t.cupos_libres ? t.cupos_libres + (t.cupos_libres === 1 ? ' cupo libre' : ' cupos libres') : 'Cupo lleno: lista de espera' }}
-                · cierra el {{ fecha(t.fecha_limite_inscripcion).texto }}
-              </p>
+              @if (abierta(t)) {
+                <p class="cupos" [class.full]="!t.cupos_libres">
+                  {{ t.cupos_libres ? t.cupos_libres + (t.cupos_libres === 1 ? ' cupo libre' : ' cupos libres') : 'Cupo lleno: lista de espera' }}
+                  @if (hasta(t); as h) { · inscripciones hasta el {{ fecha(h).texto }} }
+                </p>
+              } @else {
+                <p class="cupos full">Inscripciones cerradas</p>
+              }
             </div>
-            <button type="button" class="btn btn-fire btn-small" (click)="abrir(t)"><span>Inscribir mi club</span></button>
+            @if (abierta(t)) {
+              <button type="button" class="btn btn-fire btn-small" (click)="abrir(t)"><span>Inscribir mi club</span></button>
+            }
+            @for (r of t.grupos ?? []; track r.rama) {
+              <div class="grupos" role="group" [attr.aria-label]="'Grupos de la ' + (ramas[r.rama] ?? r.rama)">
+                <p class="grupos-titulo">Grupos · {{ ramas[r.rama] ?? r.rama }}</p>
+                <div class="grupos-lista">
+                  @for (g of r.grupos; track g.letra) {
+                    <div class="grupo">
+                      <p class="grupo-letra">Grupo {{ g.letra }}@if (g.sede) { <span>{{ g.sede }}</span> }</p>
+                      <ol>
+                        @for (e of g.equipos; track e.nombre_club) { <li>{{ e.nombre_club }} <span>{{ e.ciudad }}</span></li> }
+                      </ol>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           </li>
         }
       </ul>
@@ -81,7 +102,9 @@
       <div class="visor-top">
         <span class="visor-titulo">{{ t.nombre }}</span>
         <div class="visor-acciones">
-          <button type="button" class="btn btn-fire btn-small" (click)="inscribirDesdeVisor(t)"><span>Inscribir mi club</span></button>
+          @if (abierta(t)) {
+            <button type="button" class="btn btn-fire btn-small" (click)="inscribirDesdeVisor(t)"><span>Inscribir mi club</span></button>
+          }
           <button type="button" class="close" (click)="cerrarVisor()" aria-label="Cerrar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>

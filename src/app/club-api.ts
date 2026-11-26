@@ -18,10 +18,15 @@ export interface Integrante { id: string; nombre: string; cargo: string; bio: st
 export interface Etapa { titulo: string; texto: string; }
 /** Un día del torneo para una rama, con sus sedes. */
 export interface Jornada { rama: string; fecha: string; sedes: string[]; }
-/** `rama`: vacía si el torneo tiene las dos (cada jornada dice la suya). */
+/** Un grupo ya sorteado y confirmado por el club. */
+export interface Grupo { letra: string; sede: string | null; equipos: { nombre_club: string; ciudad: string }[]; }
+export interface GruposRama { rama: string; grupos: Grupo[]; }
+/** `rama`: vacía si el torneo tiene las dos (cada jornada dice la suya). El torneo se muestra hasta que termina:
+ * `inscripcion_abierta` dice si aún se inscriben clubes (hasta `inscripcion_hasta`). */
 export interface Torneo {
   id: string; nombre: string; rama: string | null; jornadas?: Jornada[]; fecha_inicio: string; fecha_fin: string;
-  fecha_limite_inscripcion: string; lugar: string | null; valor_inscripcion: number; cupos_libres: number;
+  fecha_limite_inscripcion: string | null; inscripcion_hasta?: string; inscripcion_abierta?: boolean;
+  lugar: string | null; valor_inscripcion: number; cupos_libres: number; grupos?: GruposRama[];
   anuncio?: string | null; anuncio_ancho?: number | null; anuncio_alto?: number | null;
 }
 /** Torneo ya jugado. `anuncio`: versión del afiche (null = sin anuncio); `album_id` solo si el álbum se ve. */
