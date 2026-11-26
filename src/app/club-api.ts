@@ -11,7 +11,9 @@ import { isPlatformBrowser } from '@angular/common';
 
 export interface Foto { id: string; ancho: number; alto: number; }
 export interface Album { id: string; nombre: string; fecha: string | null; fotos: Foto[]; portada: string | null; }
-export interface Video { id: string; titulo: string; youtube_id: string; }
+export type Plataforma = 'youtube' | 'tiktok' | 'instagram';
+/** `ruta`: lo que identifica al video en su red (el enlace se arma aquí con el dominio fijo de la red). */
+export interface Video { id: string; titulo: string; plataforma: Plataforma; ruta: string; }
 export interface Integrante { id: string; nombre: string; cargo: string; bio: string | null; foto: string | null; }
 export interface Etapa { titulo: string; texto: string; }
 export interface Torneo {
@@ -44,7 +46,20 @@ export interface Inscripcion {
   delegado_email: string | null; acepta_datos: true; sitio_web: string | null;
 }
 
-const ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/;
+/** Forma válida de cada video y el dominio fijo con que se arma su enlace (nunca se usa un enlace que llegue armado). */
+const VIDEOS: Record<Plataforma, { forma: RegExp; base: string }> = {
+  youtube: { forma: /^[A-Za-z0-9_-]{11}$/, base: 'https://www.youtube.com/watch?v=' },
+  tiktok: { forma: /^@[A-Za-z0-9._]{2,24}\/video\/\d{8,25}$/, base: 'https://www.tiktok.com/' },
+  instagram: { forma: /^(p|reel|tv)\/[A-Za-z0-9_-]{5,40}$/, base: 'https://www.instagram.com/' },
+};
+
+/** Acepta también el formato anterior de la API (solo YouTube, con `youtube_id`). */
+function videoValido(v: Partial<Video> & { youtube_id?: string | null }): Video | null {
+  const plataforma = v.plataforma ?? 'youtube';
+  const ruta = v.ruta ?? v.youtube_id ?? '';
+  const p = VIDEOS[plataforma];
+  return p && p.forma.test(ruta) && v.id && v.titulo ? { id: v.id, titulo: v.titulo, plataforma, ruta } : null;
+}
 const API_DESARROLLO = 'http://localhost:8001';
 
 @Injectable({ providedIn: 'root' })
@@ -79,7 +94,7 @@ export class ClubApi {
         perfil: d.perfil ?? null,
         cifras: d.cifras ?? null,
         albumes: (d.albumes ?? []).filter((a) => a.fotos?.length),
-        videos: (d.videos ?? []).filter((v) => ID_YOUTUBE.test(v.youtube_id)),
+        videos: (d.videos ?? []).map(videoValido).filter((v): v is Video => v !== null),
         equipo: d.equipo ?? [],
         torneos: d.torneos ?? [],
         torneosRealizados: d.torneos_realizados ?? [],
@@ -127,12 +142,13 @@ export class ClubApi {
       : null;
   }
 
-  miniaturaVideo(v: Video): string {
-    return `https://i.ytimg.com/vi/${v.youtube_id}/mqdefault.jpg`;
+  /** Solo YouTube da la portada sin pedir permiso; TikTok e Instagram se muestran con el logo de su red. */
+  miniaturaVideo(v: Video): string | null {
+    return v.plataforma === 'youtube' ? `https://i.ytimg.com/vi/${v.ruta}/mqdefault.jpg` : null;
   }
 
   enlaceVideo(v: Video): string {
-    return `https://www.youtube.com/watch?v=${v.youtube_id}`;
+    return VIDEOS[v.plataforma].base + v.ruta;
   }
 
   /** Inscribe un club externo a un torneo. Devuelve el mensaje para mostrar; lanza Error con el detalle si falla. */

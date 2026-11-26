@@ -1,5 +1,6 @@
 import { Component, DOCUMENT, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Album, ClubApi, partesFecha } from '../../club-api';
+import { ICONOS_REDES } from '../../iconos-redes';
 
 /** Galería en vivo: álbumes como tarjetas; al abrir uno se ven solo sus fotos. Sin datos de la plataforma no aparece. */
 @Component({
@@ -10,6 +11,7 @@ import { Album, ClubApi, partesFecha } from '../../club-api';
 })
 export class Gallery {
   protected readonly api = inject(ClubApi);
+  protected readonly iconos = ICONOS_REDES;
   private readonly visor = viewChild<ElementRef<HTMLDialogElement>>('visor');
   private readonly seccion = viewChild<ElementRef<HTMLElement>>('seccion');
   private readonly tira = viewChild<ElementRef<HTMLElement>>('tira');

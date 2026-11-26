@@ -52,9 +52,16 @@
           <div class="videos">
             @for (v of videos(); track v.id) {
               <a class="video" [href]="api.enlaceVideo(v)" target="_blank" rel="noopener noreferrer">
-                <span class="poster">
-                  <img [src]="api.miniaturaVideo(v)" alt="" loading="lazy" referrerpolicy="no-referrer" />
-                  <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+                <span class="poster" [class.red]="!api.miniaturaVideo(v)">
+                  @if (api.miniaturaVideo(v); as src) {
+                    <img [src]="src" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                    <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+                  } @else {
+                    <span class="logo-red" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path [attr.d]="v.plataforma === 'tiktok' ? iconos.tiktok : iconos.instagram" /></svg>
+                      {{ v.plataforma === 'tiktok' ? 'Ver en TikTok' : 'Ver en Instagram' }}
+                    </span>
+                  }
                 </span>
                 <span class="video-title">{{ v.titulo }}</span>
               </a>
