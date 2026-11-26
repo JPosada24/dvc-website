@@ -32,13 +32,20 @@
               <b>{{ fecha(t.fecha_inicio).dia }}</b><span>{{ fecha(t.fecha_inicio).mes }}</span>
             </div>
             <div class="info">
-              <p class="rama">{{ ramas[t.rama] ?? t.rama }}</p>
+              <p class="rama">{{ etiquetaRama(t) }}</p>
               <h3>{{ t.nombre }}</h3>
               <p class="meta">
                 {{ fecha(t.fecha_inicio).texto }}@if (t.fecha_fin !== t.fecha_inicio) { al {{ fecha(t.fecha_fin).texto }} }
                 @if (t.lugar) { · {{ t.lugar }} }
                 · {{ t.valor_inscripcion ? pesos(t.valor_inscripcion) + ' por equipo' : 'Sin costo' }}
               </p>
+              @if (conJornadas(t)) {
+                <ul class="jornadas">
+                  @for (j of t.jornadas; track j.rama + j.fecha) {
+                    <li><b>{{ fecha(j.fecha).texto }}</b> · {{ ramas[j.rama] ?? j.rama }}@if (j.sedes.length) { · {{ j.sedes.join(', ') }} }</li>
+                  }
+                </ul>
+              }
               <p class="cupos" [class.full]="!t.cupos_libres">
                 {{ t.cupos_libres ? t.cupos_libres + (t.cupos_libres === 1 ? ' cupo libre' : ' cupos libres') : 'Cupo lleno: lista de espera' }}
                 · cierra el {{ fecha(t.fecha_limite_inscripcion).texto }}
@@ -107,6 +114,13 @@
         <button type="button" class="btn btn-fire btn-small" (click)="cerrar()"><span>Listo</span></button>
       } @else {
         <form class="sheet-form" (submit)="enviar($event)">
+          @if (ramasDe(t).length > 1) {
+            <label class="wide">Rama del equipo
+              <select name="rama" required>
+                <option value="" disabled selected>Elige la rama</option>
+                @for (r of ramasDe(t); track r) { <option [value]="r">{{ ramas[r] ?? r }}</option> }
+              </select></label>
+          }
           <label>Nombre del club <input name="nombre_club" required minlength="2" maxlength="120" autocomplete="organization" /></label>
           <label>Ciudad <input name="ciudad" required minlength="2" maxlength="80" /></label>
           <label>Delegado <input name="delegado_nombre" required minlength="2" maxlength="120" autocomplete="name" /></label>

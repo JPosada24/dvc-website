@@ -24,6 +24,23 @@ export class Events {
   protected readonly listo = signal<string | null>(null);
 
   protected readonly ramas = RAMAS;
+
+  /** Ramas del torneo (las de sus jornadas; si la API es anterior, la del torneo). */
+  protected ramasDe(t: Torneo): string[] {
+    const deJornadas = [...new Set((t.jornadas ?? []).map((j) => j.rama))];
+    return deJornadas.length ? deJornadas : t.rama ? [t.rama] : [];
+  }
+
+  protected etiquetaRama(t: Torneo): string {
+    const r = this.ramasDe(t);
+    return r.length > 1 ? 'Rama femenina y masculina' : (this.ramas[r[0] ?? ''] ?? r[0] ?? '');
+  }
+
+  /** Se muestran las jornadas cuando hay más de una o tienen sedes. */
+  protected conJornadas(t: Torneo): boolean {
+    const js = t.jornadas ?? [];
+    return js.length > 1 || js.some((j) => j.sedes.length > 0);
+  }
   protected readonly fecha = partesFecha;
   protected readonly pesos = pesos;
 
@@ -76,6 +93,7 @@ export class Events {
     try {
       const mensaje = await this.api.inscribir(t.id, {
         nombre_club: v('nombre_club'),
+        ...(this.ramasDe(t).length > 1 ? { rama: v('rama') } : {}),
         ciudad: v('ciudad'),
         delegado_nombre: v('delegado_nombre'),
         delegado_telefono: v('delegado_telefono').replace(/[\s-]/g, ''),

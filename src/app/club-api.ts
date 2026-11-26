@@ -16,8 +16,11 @@ export type Plataforma = 'youtube' | 'tiktok' | 'instagram';
 export interface Video { id: string; titulo: string; plataforma: Plataforma; ruta: string; }
 export interface Integrante { id: string; nombre: string; cargo: string; bio: string | null; foto: string | null; }
 export interface Etapa { titulo: string; texto: string; }
+/** Un día del torneo para una rama, con sus sedes. */
+export interface Jornada { rama: string; fecha: string; sedes: string[]; }
+/** `rama`: vacía si el torneo tiene las dos (cada jornada dice la suya). */
 export interface Torneo {
-  id: string; nombre: string; rama: string; fecha_inicio: string; fecha_fin: string;
+  id: string; nombre: string; rama: string | null; jornadas?: Jornada[]; fecha_inicio: string; fecha_fin: string;
   fecha_limite_inscripcion: string; lugar: string | null; valor_inscripcion: number; cupos_libres: number;
   anuncio?: string | null; anuncio_ancho?: number | null; anuncio_alto?: number | null;
 }
@@ -42,7 +45,7 @@ export interface DatosClub {
 }
 
 export interface Inscripcion {
-  nombre_club: string; ciudad: string; delegado_nombre: string; delegado_telefono: string;
+  nombre_club: string; rama?: string; ciudad: string; delegado_nombre: string; delegado_telefono: string;
   delegado_email: string | null; acepta_datos: true; sitio_web: string | null;
 }
 
